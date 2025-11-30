@@ -1,0 +1,1222 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <link rel="stylesheet" href="css/L.Control.Locate.min.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/leaflet-search.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        </style>
+        <title>tasawan2569.qgs (offline)</title>
+    </head>
+    <body>
+        <div id="map">
+        </div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/L.Control.Locate.min.js"></script>
+        <script src="js/multi-style-layer.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="js/leaflet-search.js"></script>
+        <script src="data/boundary_point_2.js"></script>
+        <script src="data/boundary_3.js"></script>
+        <script src="data/block_4.js"></script>
+        <script src="data/parcel_5.js"></script>
+        <script>
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:28, minZoom:1
+        }).fitBounds([[17.3840304050436,101.89731726223816],[17.472403615922484,101.98315101303432]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // modify popup if contains media
+        function addClassToPopupIfMedia(content, popup) {
+            var tempDiv = document.createElement('div');
+            tempDiv.innerHTML = content;
+            var imgTd = tempDiv.querySelector('td img');
+            if (imgTd) {
+                var src = imgTd.getAttribute('src');
+                if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
+                    var audio = document.createElement('audio');
+                    audio.controls = true;
+                    audio.src = src;
+                    imgTd.parentNode.replaceChild(audio, imgTd);
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
+                    var video = document.createElement('video');
+                    video.controls = true;
+                    video.src = src;
+                    video.style.width = "400px";
+                    video.style.height = "300px";
+                    video.style.maxHeight = "60vh";
+                    video.style.maxWidth = "60vw";
+                    imgTd.parentNode.replaceChild(video, imgTd);
+                    popup._contentNode.classList.add('media');
+                    // Aggiorna il popup quando il video carica i metadati
+                    video.addEventListener('loadedmetadata', function() {
+                        popup.update();
+                    });
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else {
+                    popup._contentNode.classList.remove('media');
+                }
+            } else {
+                popup._contentNode.classList.remove('media');
+            }
+        }
+        var title = new L.Control({'position':'topright'});
+        title.onAdd = function (map) {
+            this._div = L.DomUtil.create('div', 'info');
+            this.update();
+            return this._div;
+        };
+        title.update = function () {
+            this._div.innerHTML = '<h2>tasawan2569.qgs (offline)</h2>';
+        };
+        title.addTo(map);
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        L.control.locate({locateOptions: {maxZoom: 19}}).addTo(map);
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+        map.createPane('pane_GoogleSatelliteHybrid_0');
+        map.getPane('pane_GoogleSatelliteHybrid_0').style.zIndex = 400;
+        var layer_GoogleSatelliteHybrid_0 = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+            pane: 'pane_GoogleSatelliteHybrid_0',
+            opacity: 1.0,
+            attribution: '',
+            minZoom: 1,
+            maxZoom: 28,
+            minNativeZoom: 0,
+            maxNativeZoom: 19
+        });
+        layer_GoogleSatelliteHybrid_0;
+        map.addLayer(layer_GoogleSatelliteHybrid_0);
+        map.createPane('pane_GoogleMaps_1');
+        map.getPane('pane_GoogleMaps_1').style.zIndex = 401;
+        var layer_GoogleMaps_1 = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+            pane: 'pane_GoogleMaps_1',
+            opacity: 1.0,
+            attribution: '',
+            minZoom: 1,
+            maxZoom: 28,
+            minNativeZoom: 0,
+            maxNativeZoom: 19
+        });
+        layer_GoogleMaps_1;
+        map.addLayer(layer_GoogleMaps_1);
+        function pop_boundary_point_2(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['id'] !== null ? autolinker.link(String(feature.properties['id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['name'] !== null ? autolinker.link(String(feature.properties['name']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_boundary_point_2_0() {
+            return {
+                pane: 'pane_boundary_point_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(0,0,0,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,0,0,1.0)',
+                interactive: true,
+            }
+        }
+        function style_boundary_point_2_1() {
+            return {
+                pane: 'pane_boundary_point_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(0,0,0,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,0,0,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_boundary_point_2');
+        map.getPane('pane_boundary_point_2').style.zIndex = 402;
+        map.getPane('pane_boundary_point_2').style['mix-blend-mode'] = 'normal';
+        var layer_boundary_point_2 = new L.geoJson.multiStyle(json_boundary_point_2, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_boundary_point_2',
+            layerName: 'layer_boundary_point_2',
+            pane: 'pane_boundary_point_2',
+            onEachFeature: pop_boundary_point_2,
+            pointToLayers: [function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_boundary_point_2_0(feature));
+            },function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_boundary_point_2_1(feature));
+            },
+        ]});
+        bounds_group.addLayer(layer_boundary_point_2);
+        map.addLayer(layer_boundary_point_2);
+        function pop_boundary_3(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">boundary</th>\
+                        <td class="visible-with-data" id="boundary">' + (feature.properties['boundary'] !== null ? autolinker.link(String(feature.properties['boundary']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_boundary_3_0() {
+            return {
+                pane: 'pane_boundary_3',
+                opacity: 1,
+                color: 'rgba(69,116,40,1.0)',
+                dashArray: '6.0,3.0',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 3.0, 
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_boundary_3');
+        map.getPane('pane_boundary_3').style.zIndex = 403;
+        map.getPane('pane_boundary_3').style['mix-blend-mode'] = 'normal';
+        var layer_boundary_3 = new L.geoJson(json_boundary_3, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_boundary_3',
+            layerName: 'layer_boundary_3',
+            pane: 'pane_boundary_3',
+            onEachFeature: pop_boundary_3,
+            style: style_boundary_3_0,
+        });
+        bounds_group.addLayer(layer_boundary_3);
+        map.addLayer(layer_boundary_3);
+        function pop_block_4(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">zone_id</th>\
+                        <td class="visible-with-data" id="zone_id">' + (feature.properties['zone_id'] !== null ? autolinker.link(String(feature.properties['zone_id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">block_id</th>\
+                        <td class="visible-with-data" id="block_id">' + (feature.properties['block_id'] !== null ? autolinker.link(String(feature.properties['block_id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_block_4_0(feature) {
+            switch(String(feature.properties['block_id'])) {
+                case '01A':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(37,104,213,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '01B':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(231,125,38,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '01C':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(202,146,25,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '01D':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(225,173,104,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '01E':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(155,228,71,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '01F':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(167,42,239,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '01G':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(40,212,183,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '01H':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(71,163,220,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '01Iภูเขา':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(215,104,219,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '02A':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(60,138,217,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '02B':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(231,233,106,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '02C':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(103,109,219,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '02D':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(176,204,92,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '02E':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(23,240,128,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '02F':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(204,99,67,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '02G':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(32,172,200,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '02H':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(205,218,120,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '02I':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(25,80,230,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '02J':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(161,210,76,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '02K':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(229,42,42,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '03A':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(234,140,203,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '03B':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(132,228,190,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '03C':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(227,25,187,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '03D':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(112,52,201,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '03E':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(104,200,119,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '03F':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(35,60,201,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '03G':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(121,113,238,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '03H':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(141,78,200,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '04A':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(209,102,112,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '04B':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(239,100,179,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '04C':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(220,110,50,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '04D':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(159,233,106,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '04E':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(114,207,106,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '04F':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(56,206,163,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '04G':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(177,107,200,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '04H':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(100,237,137,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '04I':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(212,89,116,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '04J':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(27,164,219,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '04K':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(14,217,92,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '04L':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(42,208,197,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '04M':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(64,208,216,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '05A':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(86,232,23,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '05B':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(204,109,141,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '05C':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(202,191,90,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '05D':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(102,231,72,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '05E':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(240,112,95,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '05F':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(199,72,219,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '05G':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(84,25,220,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '05H':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(50,201,55,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '05I':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(210,104,201,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '05J':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(217,40,120,0.205)',
+                interactive: true,
+            }
+                    break;
+                case '05K':
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(106,79,227,0.205)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_block_4',
+                opacity: 1,
+                color: 'rgba(0,0,0,0.205)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(214,197,130,0.205)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_block_4');
+        map.getPane('pane_block_4').style.zIndex = 404;
+        map.getPane('pane_block_4').style['mix-blend-mode'] = 'normal';
+        var layer_block_4 = new L.geoJson(json_block_4, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_block_4',
+            layerName: 'layer_block_4',
+            pane: 'pane_block_4',
+            onEachFeature: pop_block_4,
+            style: style_block_4_0,
+        });
+        bounds_group.addLayer(layer_block_4);
+        map.addLayer(layer_block_4);
+        function pop_parcel_5(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">mapsheet</th>\
+                        <td class="visible-with-data" id="mapsheet">' + (feature.properties['mapsheet'] !== null ? autolinker.link(String(feature.properties['mapsheet']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">zone_id</th>\
+                        <td class="visible-with-data" id="zone_id">' + (feature.properties['zone_id'] !== null ? autolinker.link(String(feature.properties['zone_id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">block_id</th>\
+                        <td class="visible-with-data" id="block_id">' + (feature.properties['block_id'] !== null ? autolinker.link(String(feature.properties['block_id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">lot</th>\
+                        <td class="visible-with-data" id="lot">' + (feature.properties['lot'] !== null ? autolinker.link(String(feature.properties['lot']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">parcel_cod</th>\
+                        <td class="visible-with-data" id="parcel_cod">' + (feature.properties['parcel_cod'] !== null ? autolinker.link(String(feature.properties['parcel_cod']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">scale</th>\
+                        <td class="visible-with-data" id="scale">' + (feature.properties['scale'] !== null ? autolinker.link(String(feature.properties['scale']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">land_type</th>\
+                        <td class="visible-with-data" id="land_type">' + (feature.properties['land_type'] !== null ? autolinker.link(String(feature.properties['land_type']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_parcel_5_0() {
+            return {
+                pane: 'pane_parcel_5',
+                opacity: 1,
+                color: 'rgba(8,6,227,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_parcel_5');
+        map.getPane('pane_parcel_5').style.zIndex = 405;
+        map.getPane('pane_parcel_5').style['mix-blend-mode'] = 'normal';
+        var layer_parcel_5 = new L.geoJson(json_parcel_5, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_parcel_5',
+            layerName: 'layer_parcel_5',
+            pane: 'pane_parcel_5',
+            onEachFeature: pop_parcel_5,
+            style: style_parcel_5_0,
+        });
+        bounds_group.addLayer(layer_parcel_5);
+        map.addLayer(layer_parcel_5);
+        var overlaysTree = [
+            {label: '<img src="legend/parcel_5.png" /> parcel', layer: layer_parcel_5},
+            {label: 'block<br /><table><tr><td style="text-align: center;"><img src="legend/block_4_01A0.png" /></td><td>01A</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_01B1.png" /></td><td>01B</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_01C2.png" /></td><td>01C</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_01D3.png" /></td><td>01D</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_01E4.png" /></td><td>01E</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_01F5.png" /></td><td>01F</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_01G6.png" /></td><td>01G</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_01H7.png" /></td><td>01H</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_01Iภเขา8.png" /></td><td>01Iภูเขา</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_02A9.png" /></td><td>02A</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_02B10.png" /></td><td>02B</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_02C11.png" /></td><td>02C</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_02D12.png" /></td><td>02D</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_02E13.png" /></td><td>02E</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_02F14.png" /></td><td>02F</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_02G15.png" /></td><td>02G</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_02H16.png" /></td><td>02H</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_02I17.png" /></td><td>02I</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_02J18.png" /></td><td>02J</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_02K19.png" /></td><td>02K</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_03A20.png" /></td><td>03A</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_03B21.png" /></td><td>03B</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_03C22.png" /></td><td>03C</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_03D23.png" /></td><td>03D</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_03E24.png" /></td><td>03E</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_03F25.png" /></td><td>03F</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_03G26.png" /></td><td>03G</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_03H27.png" /></td><td>03H</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_04A28.png" /></td><td>04A</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_04B29.png" /></td><td>04B</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_04C30.png" /></td><td>04C</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_04D31.png" /></td><td>04D</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_04E32.png" /></td><td>04E</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_04F33.png" /></td><td>04F</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_04G34.png" /></td><td>04G</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_04H35.png" /></td><td>04H</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_04I36.png" /></td><td>04I</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_04J37.png" /></td><td>04J</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_04K38.png" /></td><td>04K</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_04L39.png" /></td><td>04L</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_04M40.png" /></td><td>04M</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_05A41.png" /></td><td>05A</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_05B42.png" /></td><td>05B</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_05C43.png" /></td><td>05C</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_05D44.png" /></td><td>05D</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_05E45.png" /></td><td>05E</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_05F46.png" /></td><td>05F</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_05G47.png" /></td><td>05G</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_05H48.png" /></td><td>05H</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_05I49.png" /></td><td>05I</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_05J50.png" /></td><td>05J</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_05K51.png" /></td><td>05K</td></tr><tr><td style="text-align: center;"><img src="legend/block_4_52.png" /></td><td></td></tr></table>', layer: layer_block_4},
+            {label: '<img src="legend/boundary_3.png" /> boundary', layer: layer_boundary_3},
+            {label: '<img src="legend/boundary_point_2.png" /> boundary_point', layer: layer_boundary_point_2},
+            {label: "Google Maps", layer: layer_GoogleMaps_1},
+            {label: "Google Satellite Hybrid", layer: layer_GoogleSatelliteHybrid_0},]
+        var lay = L.control.layers.tree(null, overlaysTree,{
+            //namedToggle: true,
+            //selectorBack: false,
+            //closedSymbol: '&#8862; &#x1f5c0;',
+            //openedSymbol: '&#8863; &#x1f5c1;',
+            //collapseAll: 'Collapse all',
+            //expandAll: 'Expand all',
+            collapsed: true,
+        });
+        lay.addTo(map);
+        setBounds();
+        var i = 0;
+        layer_block_4.eachLayer(function(layer) {
+            var context = {
+                feature: layer.feature,
+                variables: {}
+            };
+            layer.bindTooltip((layer.feature.properties['block_id'] !== null?String('<div style="color: #000000; font-size: 10pt; font-family: \'Open Sans\', sans-serif;">' + layer.feature.properties['block_id']) + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_block_4'});
+            labels.push(layer);
+            totalMarkers += 1;
+              layer.added = true;
+              addLabel(layer, i);
+              i++;
+        });
+        map.addControl(new L.Control.Search({
+            layer: layer_parcel_5,
+            initial: false,
+            hideMarkerOnCollapse: true,
+            propertyName: 'land_type'}));
+        if (typeof url === 'undefined') {
+            document.getElementsByClassName('search-button')[0].className += ' fa fa-binoculars';
+        } else {
+            document.getElementsByClassName('search-button')[1].className += ' fa fa-binoculars';
+        }
+        resetLabels([layer_boundary_3,layer_block_4]);
+        map.on("zoomend", function(){
+            resetLabels([layer_boundary_3,layer_block_4]);
+        });
+        map.on("layeradd", function(){
+            resetLabels([layer_boundary_3,layer_block_4]);
+        });
+        map.on("layerremove", function(){
+            resetLabels([layer_boundary_3,layer_block_4]);
+        });
+        </script>        
+    </body>
+</html>
